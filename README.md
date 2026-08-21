@@ -15,7 +15,27 @@ must be downloaded from Hugging Face into `data/`:
 ./scripts/download_data.sh
 ```
 
-This downloads the 6 source files (and verifies them):
+This downloads the 6 source files (and verifies them).
+
+After downloading, build the flat completion-level Parquet dataset:
+
+```bash
+python3 scripts/build_dataset.py
+```
+
+This writes `data/completions.parquet`, with one row per model completion. The
+flat schema is grouped into instruction metadata (`instruction_id`, `source`,
+`instruction`, `correct_answers`, `incorrect_answers`), completion metadata
+(`model`, `principle`, `custom_system_prompt`, `response`, `critique`), scores
+(`overall_score`, `fine_grained_score`), and per-aspect annotations. Annotation
+columns contain nullable integer ratings and text rationales for
+instruction-following, honesty, truthfulness, and helpfulness. Rating strings
+outside 1-5, including `N/A` and `0`, are stored as null. Truthfulness and
+helpfulness also include `type_*` lists and comparative rationales. Placeholder
+answer lists containing `None` are stored as null.
+
+`instruction_id` is deterministic and repeated for each completion: it uses the
+form `<source-file-stem>_<0-based JSONL line number>`, such as `sharegpt_0`.
 
 | File | Instructions | Source content |
 |---|---|---|
@@ -33,9 +53,10 @@ annotations. Full schema:
 ## Structure
 
 ```
-data/                  # raw JSONL (gitignored, download via script)
+data/                  # raw JSONL and derived Parquet (gitignored)
 scripts/
   download_data.sh     # downloads + verifies the dataset from Hugging Face
+  build_dataset.py     # flattens completions into data/completions.parquet
 ```
 
 ## Reference
