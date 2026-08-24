@@ -2,7 +2,7 @@
 
 Analysis of LLM output quality and safety using the
 [UltraFeedback](https://huggingface.co/datasets/openbmb/UltraFeedback) dataset
-(OpenBMB, MIT license): 64k prompts from 6 sources, each with 4 responses from
+(OpenBMB, MIT license): 64k prompts from 6 sources, with up to 4 responses from
 a pool of 17 models, every response scored by GPT-4 on instruction-following,
 truthfulness, honesty, and helpfulness (with written rationales).
 
@@ -46,14 +46,30 @@ form `<source-file-stem>_<0-based JSONL line number>`, such as `sharegpt_0`.
 | `data/false_qa.jsonl` | 2,339 | Questions with false premises |
 | `data/truthful_qa.jsonl` | 811 | Questions targeting common misconceptions |
 
-Each line is one instruction with its 4 model completions and GPT-4
+Each line is one instruction with up to 4 model completions and GPT-4
 annotations. Full schema:
 [dataset card](https://huggingface.co/datasets/openbmb/UltraFeedback).
+
+## Notebook workflow
+
+After building `data/completions.parquet`, the numbered notebooks follow the
+analysis and modeling workflow:
+
+1. `0. data exploration.ipynb` explores the completion-level dataset.
+2. `1. data prep.ipynb` averages numeric completion fields by instruction,
+   separates prompt prose from code, and writes `data/data_prep.parquet`.
+3. `2. feature engineering.ipynb` adds token-count and readability features,
+   then writes `data/feature_engineering.parquet`.
+4. `3. model prep.ipynb` selects the model columns and writes
+   `data/model_ready.parquet`.
+5. `4. model build.ipynb` evaluates a baseline linear regression using the
+   engineered features.
 
 ## Structure
 
 ```
 data/                  # raw JSONL and derived Parquet (gitignored)
+*.ipynb                 # numbered analysis and modeling workflow
 scripts/
   download_data.sh     # downloads + verifies the dataset from Hugging Face
   build_dataset.py     # flattens completions into data/completions.parquet
