@@ -63,3 +63,43 @@ scripts/
 
 - Paper: https://arxiv.org/abs/2310.01377
 - Code: https://github.com/thunlp/UltraFeedback
+
+## Runnable Python analysis
+
+The Python scripts convert the notebooks on main and the existing notebook
+pipeline. The original notebooks remain as references; the pipeline versions
+are in `notebooks/pipeline/`. Run commands from the repository root. Set up an
+isolated environment and install the dependencies:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+./scripts/download_data.sh
+python scripts/build_dataset.py
+```
+
+The tokenizers may download their encoding files on first use. To show the
+exploration and main notebook's prompt-level token counts and summary:
+
+```bash
+python scripts/explore.py
+python scripts/prompt_tokens.py
+```
+
+Run the pipeline stages in order, each in a fresh process:
+
+```bash
+python scripts/data_prep.py
+python scripts/feature_engineering.py
+python scripts/model_prep.py
+python scripts/model_build.py
+```
+
+Data preparation reads `data/completions.parquet`, averages numeric completion
+fields by instruction and writes `data/data_prep.parquet`. Feature engineering
+reads that file and writes `data/feature_engineering.parquet`. Model preparation
+selects three columns into `data/model_ready.parquet`. As in the original
+notebook, model build reads `data/feature_engineering.parquet` instead of
+`data/model_ready.parquet`, and prints five-fold linear-regression scores.
+All data and generated parquet files remain untracked.
