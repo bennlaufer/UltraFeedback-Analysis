@@ -1,0 +1,5 @@
+pandas
+pyarrow
+tiktoken
+textstat
+scikit-learn
