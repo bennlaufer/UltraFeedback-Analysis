@@ -100,8 +100,10 @@ def test_notebooks_run_in_fresh_kernels_on_sample(tmp_path, monkeypatch):
         shutil.copy(source, root / "data" / source.name)
     shutil.copytree(REPO_ROOT / "vendor", root / "vendor")
     monkeypatch.setenv("ULTRAFEEDBACK_SAMPLE", "1")
-    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
-    for name in ("TIKTOKEN_CACHE_DIR", "DATA_GYM_CACHE_DIR"):
+    tmp = tmp_path / "tmp"
+    tmp.mkdir()
+    monkeypatch.setenv("TMPDIR", str(tmp))
+    for name in ("TIKTOKEN_CACHE_DIR", "DATA_GYM_CACHE_DIR", "NO_PROXY", "no_proxy"):
         monkeypatch.delenv(name, raising=False)
     for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
         monkeypatch.setenv(name, "http://127.0.0.1:9")
