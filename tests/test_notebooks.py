@@ -20,8 +20,19 @@ NOTEBOOK_NAMES = [
     "07-model-build.ipynb",
 ]
 MAX_NOTEBOOK_BYTES = 200_000
-ABSOLUTE_PATH_RE = re.compile(r"/(Users|home|private|Volumes)/")
+ABSOLUTE_PATH_RE = re.compile(r"(?<![\w:./\\~-])/[\w.~-]|(?<![A-Za-z])[A-Za-z]:[\\/]")
 TEXT_ONLY_OUTPUT_TYPES = {"stream", "execute_result"}
+
+
+def decoded_strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from decoded_strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from decoded_strings(item)
 
 
 def check_code_cell(source):
@@ -30,7 +41,10 @@ def check_code_cell(source):
         assert not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)), (
             "def or class in a code cell"
         )
-        assert not (isinstance(node, ast.Name) and node.id == "exec"), "exec in a code cell"
+        is_exec = (isinstance(node, ast.Name) and node.id == "exec") or (
+            isinstance(node, ast.Attribute) and node.attr == "exec"
+        )
+        assert not is_exec, "exec in a code cell"
 
 
 def test_seven_notebooks_in_stage_order():
@@ -67,7 +81,8 @@ def test_notebook_format(name):
                 assert set(output.data) == {"text/plain"}, "non-text execute_result"
 
     assert path.stat().st_size < MAX_NOTEBOOK_BYTES
-    assert not ABSOLUTE_PATH_RE.search(path.read_text(encoding="utf-8")), "absolute path in notebook"
+    for text in decoded_strings(nb):
+        assert not ABSOLUTE_PATH_RE.search(text), f"absolute path in notebook: {text[:80]!r}"
 
 
 def test_notebooks_run_in_fresh_kernels_on_sample(tmp_path, monkeypatch):
