@@ -23,6 +23,7 @@ MAX_NOTEBOOK_BYTES = 200_000
 ABSOLUTE_PATH_RE = re.compile(
     r"(?<![\w:./\\~-])(?:/[\w.~-]|//[\w.-])"
     r"|(?<![\w:./~-])\\\\+[\w.-]+\\"
+    r"|(?<!\w)(?i:file):/+[\w.~-]"
     r"|(?<![A-Za-z])[A-Za-z]:[\\/]"
 )
 TEXT_ONLY_OUTPUT_TYPES = {"stream", "execute_result"}
