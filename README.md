@@ -52,6 +52,7 @@ annotations. Full schema:
 ```
 data/                        # raw JSONL and derived Parquet (gitignored)
 sample/                      # 20 lines per source file, used by the gate
+vendor/tiktoken/              # tiktoken encodings, read offline by notebooks 03 and 05
 analysis/                    # seven notebooks, one per stage, outputs saved
   01-build-dataset.ipynb
   02-explore.ipynb
@@ -102,8 +103,10 @@ is not touched:
 python -m pytest tests/test_notebooks.py
 ```
 
-The tokenizers fetch their encoding files on first use, so the first gate run
-needs network access.
+The two tiktoken encodings (`cl100k_base`, `o200k_base`) are committed under
+`vendor/tiktoken/`, so the notebooks and the gate run offline. After changing
+the tiktoken version, delete `vendor/tiktoken/` and run the notebooks once with
+network access: tiktoken fetches the encodings back into that folder.
 
 Raw data and generated Parquet files remain untracked. The `sample/` folder is
 committed only for the gate.

@@ -98,6 +98,7 @@ def test_notebooks_run_in_fresh_kernels_on_sample(tmp_path, monkeypatch):
         shutil.copy(ANALYSIS_DIR / name, root / "analysis" / name)
     for source in SAMPLE_DIR.glob("*.jsonl"):
         shutil.copy(source, root / "data" / source.name)
+    shutil.copytree(REPO_ROOT / "vendor", root / "vendor")
     monkeypatch.setenv("ULTRAFEEDBACK_SAMPLE", "1")
 
     for name in NOTEBOOK_NAMES:
