@@ -17,13 +17,10 @@ must be downloaded from Hugging Face into `data/`:
 
 This downloads the 6 source files (and verifies them).
 
-After downloading, build the flat completion-level Parquet dataset:
+After downloading, the first analysis notebook builds the flat completion-level
+Parquet dataset, `analysis/01-build-dataset.ipynb`.
 
-```bash
-python3 scripts/build_dataset.py
-```
-
-This writes `data/completions.parquet`, with one row per model completion. The
+It writes `data/completions.parquet`, with one row per model completion. The
 flat schema is grouped into instruction metadata (`instruction_id`, `source`,
 `instruction`, `correct_answers`, `incorrect_answers`), completion metadata
 (`model`, `principle`, `custom_system_prompt`, `response`, `critique`), scores
@@ -53,10 +50,21 @@ annotations. Full schema:
 ## Structure
 
 ```
-data/                  # raw JSONL and derived Parquet (gitignored)
+data/                        # raw JSONL and derived Parquet (gitignored)
+sample/                      # 20 lines per source file, used by the gate
+analysis/                    # seven notebooks, one per stage, outputs saved
+  01-build-dataset.ipynb
+  02-explore.ipynb
+  03-prompt-tokens.ipynb
+  04-data-prep.ipynb
+  05-feature-engineering.ipynb
+  06-model-prep.ipynb
+  07-model-build.ipynb
 scripts/
-  download_data.sh     # downloads + verifies the dataset from Hugging Face
-  build_dataset.py     # flattens completions into data/completions.parquet
+  download_data.sh           # downloads + verifies the dataset from Hugging Face
+tests/
+  test_notebooks.py          # gate: format, cell order, saved outputs, fresh-kernel run on sample
+  execute_notebooks.py       # runs the seven notebooks in place and saves their outputs
 ```
 
 ## Reference
@@ -64,42 +72,38 @@ scripts/
 - Paper: https://arxiv.org/abs/2310.01377
 - Code: https://github.com/thunlp/UltraFeedback
 
-## Runnable Python analysis
+## Analysis notebooks
 
-The Python scripts convert the notebooks on main and the existing notebook
-pipeline. The original notebooks remain as references; the pipeline versions
-are in `notebooks/pipeline/`. Run commands from the repository root. Set up an
-isolated environment and install the dependencies:
+The notebooks replace the earlier analysis scripts. The original notebooks at
+the repository root and the pipeline versions in `notebooks/pipeline/` remain as
+references. Run commands from the repository root. The code was run with
+Python 3.14.7. Set up an isolated environment with the pinned dependencies:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ./scripts/download_data.sh
-python scripts/build_dataset.py
 ```
 
-The tokenizers may download their encoding files on first use. To show the
-exploration and main notebook's prompt-level token counts and summary:
+Run the seven notebooks in order, each in a fresh `python3` kernel, and save
+their outputs into the notebook files. This needs the full data in `data/`:
 
 ```bash
-python scripts/explore.py
-python scripts/prompt_tokens.py
+python tests/execute_notebooks.py
 ```
 
-Run the pipeline stages in order, each in a fresh process:
+The gate checks each notebook's format, cell order, saved outputs, text-only
+outputs, size and absolute paths, then runs all seven in fresh kernels on the
+committed sample. It runs in a scratch copy of the repository root, so `data/`
+is not touched:
 
 ```bash
-python scripts/data_prep.py
-python scripts/feature_engineering.py
-python scripts/model_prep.py
-python scripts/model_build.py
+python -m pytest tests/test_notebooks.py
 ```
 
-Data preparation reads `data/completions.parquet`, averages numeric completion
-fields by instruction and writes `data/data_prep.parquet`. Feature engineering
-reads that file and writes `data/feature_engineering.parquet`. Model preparation
-selects three columns into `data/model_ready.parquet`. As in the original
-notebook, model build reads `data/feature_engineering.parquet` instead of
-`data/model_ready.parquet`, and prints five-fold linear-regression scores.
-All data and generated parquet files remain untracked.
+The tokenizers fetch their encoding files on first use, so the first gate run
+needs network access.
+
+Raw data and generated Parquet files remain untracked. The `sample/` folder is
+committed only for the gate.
