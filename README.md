@@ -69,6 +69,24 @@ Notebooks 5 and 6 need `sentence-transformers`. Install it with
 `all-MiniLM-L6-v2` model once and saves the prompt embeddings to
 `data/prompt_embeddings.npy`, which notebook 6 reads.
 
+## LLM specific model
+
+`llm_specific_model/` trains one predictor that estimates the GPT-4 overall
+rating (1 to 10) of an answer from the prompt and the name of the answering
+model. It is trained on every valid historical answer, so the answering model
+is an input rather than a separate model per name.
+
+1. `1. train predictor.ipynb` reads `data/completions.parquet`, fits the
+   predictor and saves it to `data/llm_specific_model/`.
+2. `2. check saved predictor.ipynb` runs in a fresh kernel, reloads that bundle
+   and checks it against the saved predictions, the feature layout and the
+   model names.
+
+Run both from the repository root, after the dataset is built and with
+`sentence-transformers` installed. The first run downloads the encoder. The
+bundle is loaded with joblib, so load only bundles this project created. The
+predictor is not validated, and its predictions are raw, unclamped ratings.
+
 ## Reference
 
 - Paper: https://arxiv.org/abs/2310.01377
