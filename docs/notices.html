@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Licenses and notices</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Licenses and notices</h1>
+      <p class="lede"><a href="index.html">Back to prompt model scores</a></p>
+    </div>
+  </header>
+
+  <main class="wrap notices">
+    <section class="panel">
+      <h2>Text encoder: all-MiniLM-L6-v2</h2>
+      <p>The text encoder file in <code>model/encoder/</code> is the all-MiniLM-L6-v2 sentence-transformer, converted to ONNX by the Xenova project (revision 751bff37182d3f1213fa05d7196b954e230abad9). Its tokenizer vocabulary and configuration are included unchanged.</p>
+      <p>License: Apache License 2.0. The full text is at <a href="https://www.apache.org/licenses/LICENSE-2.0">apache.org/licenses/LICENSE-2.0</a>. Original model: <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">sentence-transformers/all-MiniLM-L6-v2</a>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Runtime: ONNX Runtime Web</h2>
+      <p>The WebAssembly runtime in <code>vendor/ort/</code> is onnxruntime-web 1.31.1, which runs the text encoder in the browser.</p>
+      <p>License: MIT. Copyright (c) Microsoft Corporation. Source: <a href="https://github.com/microsoft/onnxruntime">github.com/microsoft/onnxruntime</a>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Predictor and training data</h2>
+      <p>The predictor in <code>model/predictor.json</code> and the TF-IDF vocabulary in <code>model/tfidf.json</code> were exported from a scikit-learn model trained on prompts and ratings derived from the UltraFeedback dataset. The model name list reflects historical answering models in that dataset.</p>
+      <p>The dataset is distributed by its authors under the MIT license. The derived model files and this site's code are released under the MIT License (see <code>LICENSE</code> in the repository). That license does not settle the terms of the GPT-4 ratings used as training labels, which come from the dataset's model outputs.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Experimental project. No account. No paid API. Prompt processing on your device.</p>
+    </div>
+  </footer>
+</body>
+</html>
