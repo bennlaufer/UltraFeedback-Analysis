@@ -17,10 +17,13 @@ must be downloaded from Hugging Face into `data/`:
 
 This downloads the 6 source files (and verifies them).
 
-After downloading, the first analysis notebook builds the flat completion-level
-Parquet dataset, `analysis/01-build-dataset.ipynb`.
+After downloading, build the flat completion-level Parquet dataset:
 
-It writes `data/completions.parquet`, with one row per model completion. The
+```bash
+python3 scripts/build_dataset.py
+```
+
+This writes `data/completions.parquet`, with one row per model completion. The
 flat schema is grouped into instruction metadata (`instruction_id`, `source`,
 `instruction`, `correct_answers`, `incorrect_answers`), completion metadata
 (`model`, `principle`, `custom_system_prompt`, `response`, `critique`), scores
@@ -50,63 +53,13 @@ annotations. Full schema:
 ## Structure
 
 ```
-data/                        # raw JSONL and derived Parquet (gitignored)
-sample/                      # 20 lines per source file, used by the gate
-vendor/tiktoken/              # tiktoken encodings, read offline by notebooks 03 and 05
-analysis/                    # seven notebooks, one per stage, outputs saved
-  01-build-dataset.ipynb
-  02-explore.ipynb
-  03-prompt-tokens.ipynb
-  04-data-prep.ipynb
-  05-feature-engineering.ipynb
-  06-model-prep.ipynb
-  07-model-build.ipynb
+data/                  # raw JSONL and derived Parquet (gitignored)
 scripts/
-  download_data.sh           # downloads + verifies the dataset from Hugging Face
-tests/
-  test_notebooks.py          # gate: format, cell order, saved outputs, fresh-kernel run on sample
-  execute_notebooks.py       # runs the seven notebooks in place and saves their outputs
+  download_data.sh     # downloads + verifies the dataset from Hugging Face
+  build_dataset.py     # flattens completions into data/completions.parquet
 ```
 
 ## Reference
 
 - Paper: https://arxiv.org/abs/2310.01377
 - Code: https://github.com/thunlp/UltraFeedback
-
-## Analysis notebooks
-
-The notebooks replace the earlier analysis scripts. The original notebooks at
-the repository root and the pipeline versions in `notebooks/pipeline/` remain as
-references. Run commands from the repository root. The code was run with
-Python 3.14.7. Set up an isolated environment with the pinned dependencies:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-./scripts/download_data.sh
-```
-
-Run the seven notebooks in order, each in a fresh `python3` kernel, and save
-their outputs into the notebook files. This needs the full data in `data/`:
-
-```bash
-python tests/execute_notebooks.py
-```
-
-The gate checks each notebook's format, cell order, saved outputs, text-only
-outputs, size and absolute paths, then runs all seven in fresh kernels on the
-committed sample. It runs in a scratch copy of the repository root, so `data/`
-is not touched:
-
-```bash
-python -m pytest tests/test_notebooks.py
-```
-
-The two tiktoken encodings (`cl100k_base`, `o200k_base`) are committed under
-`vendor/tiktoken/`, so the notebooks and the gate run offline. After changing
-the tiktoken version, delete `vendor/tiktoken/` and run the notebooks once with
-network access: tiktoken fetches the encodings back into that folder.
-
-Raw data and generated Parquet files remain untracked. The `sample/` folder is
-committed only for the gate.
