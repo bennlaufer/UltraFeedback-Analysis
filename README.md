@@ -60,7 +60,14 @@ scripts/
 2. prompt label.ipynb        # step 1: one row per prompt with a mean-score label
 3. prompt baseline.ipynb     # step 2: prompt-only baseline models
 4. source holdout.ipynb      # step 3: leave-one-source-out test
+5. richer text features.ipynb # step 4: word and meaning features, same test split
+6. richer text holdout.ipynb  # step 5: richer features, leave-one-source-out test
 ```
+
+Notebooks 5 and 6 need `sentence-transformers`. Install it with
+`python3 -m pip install sentence-transformers`. Notebook 5 downloads the
+`all-MiniLM-L6-v2` model once and saves the prompt embeddings to
+`data/prompt_embeddings.npy`, which notebook 6 reads.
 
 ## Reference
 
