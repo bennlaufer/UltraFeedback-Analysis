@@ -1,0 +1,51 @@
+{
+  "predictor_bundle": "data/llm_specific_model",
+  "training_rows": 255612,
+  "encoder": {
+    "name": "all-MiniLM-L6-v2",
+    "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "precision": "float32 (onnx/model.onnx)"
+  },
+  "library_versions": {
+    "python": "3.12.14",
+    "numpy": "2.6.0",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "joblib": "1.6.0",
+    "sentence-transformers": "6.3.0"
+  },
+  "export_versions": {
+    "numpy": "2.6.0",
+    "scikit-learn": "1.10.0"
+  },
+  "check": {
+    "exported_tree_gap_on_random_rows": 0.0,
+    "rows": 200
+  },
+  "files": {
+    "encoder/README.md": {
+      "bytes": 1767,
+      "sha256": "63ea99bf681a2e9eda4f6a537d5ed8fda95d1677111656da37e9cfd080c3af02"
+    },
+    "encoder/config.json": {
+      "bytes": 650,
+      "sha256": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7"
+    },
+    "encoder/onnx/model.onnx": {
+      "bytes": 90387606,
+      "sha256": "759c3cd2b7fe7e93933ad23c4c9181b7396442a2ed746ec7c1d46192c469c46e"
+    },
+    "encoder/vocab.txt": {
+      "bytes": 231508,
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "predictor.json": {
+      "bytes": 300856,
+      "sha256": "708ba1fdd1766a78a87275e8f9a60a28c072c40bbc0bc844fd0aa2cf152134a9"
+    },
+    "tfidf.json": {
+      "bytes": 13520,
+      "sha256": "35e3a5d7d7529ce14dc634bee112e6d44626cfe8815a1ecc4cae41c0022d8e55"
+    }
+  }
+}
