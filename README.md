@@ -57,6 +57,9 @@ data/                  # raw JSONL and derived Parquet (gitignored)
 scripts/
   download_data.sh     # downloads + verifies the dataset from Hugging Face
   build_dataset.py     # flattens completions into data/completions.parquet
+2. prompt label.ipynb        # step 1: one row per prompt with a mean-score label
+3. prompt baseline.ipynb     # step 2: prompt-only baseline models
+4. source holdout.ipynb      # step 3: leave-one-source-out test
 ```
 
 ## Reference
